@@ -7,14 +7,15 @@ function makeReaction(id: number) {
   const roll = Math.random() * 100
   const cell = cutoffs.findIndex(limit => roll < limit)
   const giant = roll >= 99
-  const artwork = cell === 0
+  const isGlasses = cell === 0
+  const artwork = isGlasses
     ? { background: "url('/reaction-glasses.png') center / contain no-repeat" }
     : { backgroundPosition: `${(cell % 3) * 50}% ${Math.floor(cell / 3) * 50}%` }
 
   const style = {
     ...artwork,
     animationDuration: `${giant ? 2400 : 1500 + Math.random() * 500}ms`,
-    '--size': `${54 + Math.random() * 18}px`,
+    '--size': `${(54 + Math.random() * 18) * (isGlasses ? 1.15 : 1)}px`,
     '--rise': `min(${220 + Math.random() * 130}px, 55svh)`,
     '--sway': `${18 + Math.random() * 70}px`,
     '--tilt': `${(Math.random() - .5) * (giant ? 16 : 44)}deg`,
