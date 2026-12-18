@@ -1,5 +1,6 @@
 node_modules/
 dist/
+src/notes.generated.json
 *.tsbuildinfo
 *.log
 .env

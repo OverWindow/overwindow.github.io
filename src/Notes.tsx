@@ -1,15 +1,20 @@
-import { labels, notes, type Language, type Note } from './content'
-import Print from './Print'
+import { labels, notes, type Language, type Note } from './content.ts'
+import { localizedPath } from './pages.ts'
 
-type NotesProps = { lang: Language; query: string; activeNote?: Note }
+type NotesProps = { lang: Language; notesUrl: string; activeNote?: Note }
 
-function NoteLinks({ lang, query, activeNote }: NotesProps) {
+export function NoteDate({ date }: { date: string }) {
+  return <time className="date" dateTime={date}>{date.replaceAll('-', '.')}</time>
+}
+
+function NoteLinks({ lang, notesUrl, activeNote }: NotesProps) {
   return (
     <div className="notes-list">
       {notes.filter(note => note !== activeNote).map(note => (
-        <a key={note.slug} href={'/notes/' + note.slug + '/' + query}>
+        <a key={note.slug} href={notesUrl + note.slug + '/'}>
           <span className="source">{note.project}</span>
-          <span>{note[lang].title}</span>
+          <span className="note-title">{note[lang].title}</span>
+          <NoteDate date={note.date} />
           <span aria-hidden="true" className="forward">→</span>
         </a>
       ))}
@@ -17,28 +22,35 @@ function NoteLinks({ lang, query, activeNote }: NotesProps) {
   )
 }
 
-export default function Notes({ lang, query, activeNote }: NotesProps) {
+export default function Notes({ lang, notesUrl, activeNote }: NotesProps) {
   const t = labels[lang]
 
   if (activeNote) {
-    const { title, paragraphs } = activeNote[lang]
+    const story = activeNote[lang]
     return (
       <>
         <article className="note">
           <div className="note-meta">
-            <a className="back-link" href={'/notes/' + query}>
+            <a className="back-link" href={notesUrl}>
               <span aria-hidden="true">←</span> {t.allNotes}
             </a>
-            <span className="source">{activeNote.project}</span>
+            <span className="note-info">
+              <span className="source">{activeNote.project}</span>
+              <NoteDate date={activeNote.date} />
+            </span>
           </div>
-          <h1>{title}</h1>
-          <div className="story">
-            {paragraphs.map(p => <p key={p}>{p}</p>)}
-          </div>
+          <h1>{story.title}</h1>
+          {'html' in story ? (
+            <div className="story" dangerouslySetInnerHTML={{ __html: story.html }} />
+          ) : (
+            <div className="story">
+              {story.paragraphs.map(p => <p key={p}>{p}</p>)}
+            </div>
+          )}
         </article>
         <section aria-labelledby="other-notes">
           <h2 id="other-notes">{t.otherNotes}</h2>
-          <NoteLinks lang={lang} query={query} activeNote={activeNote} />
+          <NoteLinks lang={lang} notesUrl={notesUrl} activeNote={activeNote} />
         </section>
       </>
     )
@@ -48,14 +60,14 @@ export default function Notes({ lang, query, activeNote }: NotesProps) {
     <>
       <div className="notes-intro">
         <div>
-          <a className="back-link" href={'/' + query}>
+          <a className="back-link" href={localizedPath('/', lang)}>
             <span aria-hidden="true">←</span> {t.profile}
           </a>
           <h1>{t.notes}</h1>
         </div>
-        <Print />
+        <img className="notes-cat" src="/cat.png" width="1475" height="1067" alt="" />
       </div>
-      <NoteLinks lang={lang} query={query} />
+      <NoteLinks lang={lang} notesUrl={notesUrl} />
     </>
   )
 }

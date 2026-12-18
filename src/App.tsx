@@ -1,7 +1,8 @@
-import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
-import { awards, certifications, contact, education, labels, notes, projects, publications, service, type Language } from './content'
-import Notes from './Notes'
-import Reactions from './Reactions'
+import { useEffect, useLayoutEffect, useState, type MouseEvent, type ReactNode } from 'react'
+import { awards, certifications, contact, education, labels, notes, projects, publications, service, type Language } from './content.ts'
+import Notes, { NoteDate } from './Notes.tsx'
+import { localizedPath, pageInfo } from './pages.ts'
+import Reactions from './Reactions.tsx'
 
 function Arrow({ up = false }: { up?: boolean }) {
   return (
@@ -61,22 +62,30 @@ function Portrait({ lang }: { lang: Language }) {
       onClick={() => setShowSketch(value => !value)}
     >
       <span className="portrait-disc">
-        <span className="portrait-photo">
-          <img src="/profile.jpg" alt="" width="3000" height="4000" fetchPriority="high" draggable={false} />
-        </span>
+        <img
+          className="portrait-photo"
+          src="/profile-384.webp"
+          srcSet="/profile-384.webp 384w, /profile-768.webp 768w"
+          sizes="(max-width: 620px) clamp(136px, 40vw, 176px), 252px"
+          alt=""
+          width="384"
+          height="384"
+          fetchPriority="high"
+          draggable={false}
+        />
         <img className="portrait-sketch" src="/profile-sketch.png" alt="" width="1254" height="1254" draggable={false} />
       </span>
     </button>
   )
 }
 
-function Profile({ lang, query }: { lang: Language; query: string }) {
+function Profile({ lang, notesUrl }: { lang: Language; notesUrl: string }) {
   const t = labels[lang]
 
   useLayoutEffect(() => {
     function redirectOldNotesLink() {
       if (window.location.hash === '#notes') {
-        window.location.replace('/notes/' + window.location.search)
+        window.location.replace(notesUrl + window.location.search)
       }
     }
 
@@ -86,7 +95,7 @@ function Profile({ lang, query }: { lang: Language; query: string }) {
     redirectOldNotesLink()
     window.addEventListener('hashchange', redirectOldNotesLink)
     return () => window.removeEventListener('hashchange', redirectOldNotesLink)
-  }, [])
+  }, [notesUrl])
 
   return (
     <>
@@ -139,13 +148,14 @@ function Profile({ lang, query }: { lang: Language; query: string }) {
       </Section>
       <Section title={t.notes} id="recent-notes">
         {notes.slice(0, 3).map(note => (
-          <a key={note.slug} className="recent-note" href={'/notes/' + note.slug + '/' + query}>
-            <span>{note[lang].title}</span>
+          <a key={note.slug} className="recent-note" href={notesUrl + note.slug + '/'}>
+            <span className="note-title">{note[lang].title}</span>
+            <NoteDate date={note.date} />
             <span className="forward" aria-hidden="true">→</span>
           </a>
         ))}
       </Section>
-      <a className="notes-shortcut" href={'/notes/' + query}>
+      <a className="notes-shortcut" href={notesUrl}>
         {t.viewNotes}
         <span aria-hidden="true" className="forward">→</span>
       </a>
@@ -153,34 +163,32 @@ function Profile({ lang, query }: { lang: Language; query: string }) {
   )
 }
 
-const [, section, slug] = window.location.pathname.split('/')
-const isNotes = section === 'notes'
-const activeNote = isNotes ? notes.find(note => note.slug === slug) : undefined
+type AppProps = { path: string; initialLang: Language; year: number }
 
-export default function App() {
-  const [lang, setLang] = useState<Language>(() =>
-    new URLSearchParams(window.location.search).get('lang') === 'en' ? 'en' : 'ko',
-  )
+export default function App({ path, initialLang, year }: AppProps) {
+  const [lang, setLang] = useState(initialLang)
   const t = labels[lang]
-  const query = lang === 'en' ? '?lang=en' : ''
-  const notesUrl = '/notes/' + query
-  const home = isNotes ? '/' + query : ''
+  const { isNotes, activeNote, title, description } = pageInfo(path, lang)
+  const notesUrl = localizedPath('/notes/', lang)
+  const home = isNotes ? localizedPath('/', lang) : ''
+
+  // Old shared links use ?lang=en and initially receive the Korean HTML.
+  useLayoutEffect(() => {
+    if (new URLSearchParams(window.location.search).get('lang') === 'en') setLang('en')
+  }, [])
 
   useEffect(() => {
     document.documentElement.lang = lang
-    const name = lang === 'ko' ? '김현진' : 'Hyunjin Kim'
-    const otherName = lang === 'ko' ? 'Hyunjin Kim' : '김현진'
-    const title = activeNote?.[lang].title ?? t.notes
-    document.title = isNotes ? title + ' — ' + name : name + ' — ' + otherName
-    if (activeNote) {
-      document.querySelector('meta[name="description"]')?.setAttribute('content', activeNote[lang].paragraphs[0])
-    }
-  }, [lang, t.notes])
+    document.title = title
+    document.querySelector('meta[name="description"]')?.setAttribute('content', description)
+  }, [lang, title, description])
 
-  function changeLanguage(next: Language) {
+  function changeLanguage(event: MouseEvent<HTMLAnchorElement>, next: Language) {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
     const url = new URL(window.location.href)
-    if (next === 'en') url.searchParams.set('lang', next)
-    else url.searchParams.delete('lang')
+    url.pathname = localizedPath(path, next)
+    url.searchParams.delete('lang')
     window.history.replaceState(window.history.state, '', url)
     setLang(next)
   }
@@ -201,18 +209,18 @@ export default function App() {
           <a href={notesUrl} aria-current={activeNote ? 'location' : isNotes ? 'page' : undefined}>{t.notes}</a>
         </nav>
         <div className="language">
-          <button lang="ko" aria-label="한국어" aria-pressed={lang === 'ko'} onClick={() => changeLanguage('ko')}>KO</button>
+          <a href={path} lang="ko" hrefLang="ko" aria-label="한국어" aria-current={lang === 'ko'} onClick={e => changeLanguage(e, 'ko')}>KO</a>
           <span aria-hidden="true">/</span>
-          <button lang="en" aria-label="English" aria-pressed={lang === 'en'} onClick={() => changeLanguage('en')}>EN</button>
+          <a href={localizedPath(path, 'en')} lang="en" hrefLang="en" aria-label="English" aria-current={lang === 'en'} onClick={e => changeLanguage(e, 'en')}>EN</a>
         </div>
       </header>
 
       <main id="main">
-        {isNotes ? <Notes lang={lang} query={query} activeNote={activeNote} /> : <Profile lang={lang} query={query} />}
+        {isNotes ? <Notes lang={lang} notesUrl={notesUrl} activeNote={activeNote} /> : <Profile lang={lang} notesUrl={notesUrl} />}
       </main>
 
       <footer>
-        <span>© {new Date().getFullYear()} Hyunjin Kim</span>
+        <span>© {year} Hyunjin Kim</span>
         <a href="#top">{t.top} <Arrow up /></a>
       </footer>
       <Reactions label={t.react} />

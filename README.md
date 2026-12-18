@@ -15,13 +15,13 @@ npm run dev
 
 터미널에 표시된 주소를 열면 됩니다. 기본 주소는 [localhost:5173](http://localhost:5173/)입니다.
 
-| 화면 | 경로 |
-| --- | --- |
-| 프로필과 최근 글 3개 | `/` |
-| 개발 기록 목록 | `/notes/` |
-| 개별 글 | `/notes/<slug>/` |
+| 화면 | 한국어 | 영어 |
+| --- | --- | --- |
+| 프로필과 최근 글 3개 | `/` | `/en/` |
+| 개발 기록 목록 | `/notes/` | `/en/notes/` |
+| 개별 글 | `/notes/<slug>/` | `/en/notes/<slug>/` |
 
-기본 언어는 한국어입니다. 상단에서 **EN**을 누르거나 주소 뒤에 `?lang=en`을 붙이면 영어로 볼 수 있습니다.
+상단 **KO**와 **EN** 링크로 같은 페이지의 언어를 바꿀 수 있습니다. 기존 `?lang=en` 링크도 JavaScript가 실행되면 영어로 표시됩니다.
 
 ## 내용 수정
 
@@ -29,20 +29,21 @@ npm run dev
 
 ### 개발 기록 추가
 
-1. `notes` 배열의 첫 번째 항목을 복사해 맨 앞에 넣습니다. 홈에는 배열 순서대로 처음 세 글이 표시됩니다.
-2. `slug`에 다른 글과 겹치지 않는 영문 주소를 넣고 `project`에 프로젝트 이름을 적습니다.
-3. `ko`와 `en`에 각각 `title`과 `paragraphs`를 작성합니다. 문단은 언어별로 하나 이상 넣습니다.
-
-빌드할 때 [vite.config.ts](vite.config.ts)가 글마다 `dist/notes/<slug>/index.html`을 생성합니다. 한국어 제목과 첫 문단이 각 페이지의 제목과 설명으로 들어갑니다.
+1. [한국어 원문](notes/ai-ssg.ko.md)과 [영어 원문](notes/ai-ssg.en.md)처럼 `notes/<slug>.ko.md`와 `notes/<slug>.en.md`를 작성합니다. 첫 줄의 `# 제목`과 그 아래 첫 평문 문단이 페이지 제목과 설명에 쓰입니다.
+2. [src/content.ts](src/content.ts)의 `notes` 배열 맨 앞에 `{ ...markdownNotes['<slug>'], project: '프로젝트명', date: 'YYYY-MM-DD' },`을 추가합니다. `date`에 작성일을 입력하면 홈과 목록, 글 본문에 같은 날짜가 표시됩니다. 홈에는 앞에서부터 세 글이 표시됩니다. 기존 글의 `title`과 `paragraphs` 형식도 지원합니다.
+3. `npm run dev` 또는 `npm run build`를 실행하면 [scripts/build-notes.mjs](scripts/build-notes.mjs)가 두 언어의 마크다운을 HTML로 변환합니다. 원문을 바꾼 뒤에는 개발 서버를 다시 시작하세요.
 
 ### 사진과 리액션 수정
 
 | 항목 | 파일 |
 | --- | --- |
-| 프로필 사진과 손그림 | [profile.jpg](public/profile.jpg), [profile-sketch.png](public/profile-sketch.png) |
+| 프로필 사진 | [384px](public/profile-384.webp), [768px](public/profile-768.webp) |
+| 프로필 손그림 | [profile-sketch.png](public/profile-sketch.png) |
 | 안경 그림 | [reaction-glasses.png](public/reaction-glasses.png) |
 | 큐브, 하트, 표정 그림 | [reactions.png](public/reactions.png) |
 | 버튼 위치와 애니메이션 | [src/style.css](src/style.css) |
+
+[원본 사진](assets/profile.jpg)은 배포 파일에 포함되지 않습니다. 사진을 교체할 때는 [scripts/build-portrait.mjs](scripts/build-portrait.mjs)의 `crop` 값을 조정하고 FFmpeg가 설치된 환경에서 `npm run build:portrait`를 실행하세요. 일반 빌드에서는 저장된 WebP 두 장을 그대로 사용합니다.
 
 [src/Reactions.tsx](src/Reactions.tsx)의 `cutoffs`는 그림별 누적 확률을 정합니다. 안경은 별도 이미지를 쓰며 `isGlasses`가 참일 때만 기본 크기에 1.15를 곱합니다.
 
@@ -53,6 +54,8 @@ npm run build
 npm run preview
 ```
 
-빌드 명령은 타입 검사를 거쳐 `dist/`에 배포 파일을 만듭니다. 미리보기에서 개별 글 주소를 직접 열어 확인할 수 있습니다.
+빌드할 때 [vite.config.ts](vite.config.ts)가 React의 `renderToString`으로 홈, 개발 기록 목록, 개별 글의 본문을 언어별로 생성합니다. 각 주소에 대응하는 `dist/` 하위 폴더에 `index.html`을 저장합니다. 브라우저에서는 [src/main.tsx](src/main.tsx)가 `hydrateRoot`로 기존 HTML에 프로필 뒤집기와 리액션 등 상호작용을 연결합니다.
+
+정적 HTML을 확인하려면 `npm run preview`로 연 페이지에서 **페이지 소스 보기**를 선택하세요. `<main>` 안에 소개 문구나 글 본문이 보입니다. `npm run dev`에서는 브라우저가 React를 실행해 본문을 만듭니다.
 
 정적 호스팅에서는 `dist/`의 내용을 도메인 루트에 배포합니다. 링크와 이미지 경로는 `/`를 기준으로 하며, 각 디렉터리에서 `index.html`이 열려야 합니다.
