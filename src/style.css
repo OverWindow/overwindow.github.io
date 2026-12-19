@@ -30,7 +30,12 @@
 
 * { box-sizing: border-box; }
 body, h1, h2, h3, p { margin: 0; }
-button, a { color: inherit; font: inherit; letter-spacing: inherit; }
+button, a {
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
 button { cursor: pointer; background: none; border: 0; padding: 0; }
 a { text-decoration: none; }
 ::selection { background: #ffd2c5; color: #191919; }
