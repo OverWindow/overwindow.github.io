@@ -25,7 +25,7 @@ export default defineConfig({
         if (!template.includes(root)) this.error('Missing empty #root in index.html')
 
         const year = new Date().getFullYear()
-        const paths = ['/', '/notes/', ...notes.map(note => `/notes/${note.slug}/`)]
+        const paths = ['/', '/timeline/', '/notes/', ...notes.map(note => `/notes/${note.slug}/`)]
         for (const lang of ['ko', 'en'] as const) {
           for (const path of paths) {
             const { title, description } = pageInfo(path, lang)

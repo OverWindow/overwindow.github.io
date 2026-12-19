@@ -1,24 +1,10 @@
 import { useEffect, useLayoutEffect, useState, type MouseEvent, type ReactNode } from 'react'
 import { awards, certifications, contact, education, labels, notes, projects, publications, service, type Language } from './content.ts'
+import { Arrow, Link } from './Links.tsx'
 import Notes, { NoteDate } from './Notes.tsx'
 import { localizedPath, pageInfo } from './pages.ts'
 import Reactions from './Reactions.tsx'
-
-function Arrow({ up = false }: { up?: boolean }) {
-  return (
-    <svg className="arrow" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
-      <path d={up ? 'M10 18V2M3 9l7-7 7 7' : 'M3 17 17 3M3.5 3H17v13.5'} stroke="currentColor" strokeWidth="1.8" fill="none" />
-    </svg>
-  )
-}
-
-function Link({ href, children }: { href: string; children: ReactNode }) {
-  return (
-    <a href={href} target={href.startsWith('https:') ? '_blank' : undefined} rel="noopener noreferrer">
-      {children}<Arrow />
-    </a>
-  )
-}
+import Timeline from './Timeline.tsx'
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
@@ -168,9 +154,9 @@ type AppProps = { path: string; initialLang: Language; year: number }
 export default function App({ path, initialLang, year }: AppProps) {
   const [lang, setLang] = useState(initialLang)
   const t = labels[lang]
-  const { isNotes, activeNote, title, description } = pageInfo(path, lang)
+  const { isNotes, isTimeline, activeNote, title, description } = pageInfo(path, lang)
   const notesUrl = localizedPath('/notes/', lang)
-  const home = isNotes ? localizedPath('/', lang) : ''
+  const home = isNotes || isTimeline ? localizedPath('/', lang) : ''
 
   // Old shared links use ?lang=en and initially receive the Korean HTML.
   useLayoutEffect(() => {
@@ -194,7 +180,7 @@ export default function App({ path, initialLang, year }: AppProps) {
   }
 
   return (
-    <div id="top" className="page">
+    <div id="top" className={isTimeline ? 'page timeline-page' : 'page'}>
       <a className="skip" href="#main">{t.skip}</a>
       <header>
         <a href={home || '#top'} aria-label="Hyunjin Kim" className="brand">
@@ -205,8 +191,11 @@ export default function App({ path, initialLang, year }: AppProps) {
           <a href={home + '#projects'}>{t.projects}</a>
           <a href={home + '#publications'}>{t.publications}</a>
           <a href={home + '#awards'}>{t.awards}</a>
-          <a href={home + '#certifications'}>{t.certifications}</a>
-          <a href={notesUrl} aria-current={activeNote ? 'location' : isNotes ? 'page' : undefined}>{t.notes}</a>
+          <span className="nav-end">
+            <a href={home + '#certifications'}>{t.certifications}</a>
+            <a href={localizedPath('/timeline/', lang)} aria-current={isTimeline ? 'page' : undefined}>{t.timeline}</a>
+            <a href={notesUrl} aria-current={activeNote ? 'location' : isNotes ? 'page' : undefined}>{t.notes}</a>
+          </span>
         </nav>
         <div className="language">
           <a href={path} lang="ko" hrefLang="ko" aria-label="한국어" aria-current={lang === 'ko'} onClick={e => changeLanguage(e, 'ko')}>KO</a>
@@ -216,7 +205,13 @@ export default function App({ path, initialLang, year }: AppProps) {
       </header>
 
       <main id="main">
-        {isNotes ? <Notes lang={lang} notesUrl={notesUrl} activeNote={activeNote} /> : <Profile lang={lang} notesUrl={notesUrl} />}
+        {isTimeline ? (
+          <Timeline lang={lang} />
+        ) : isNotes ? (
+          <Notes lang={lang} notesUrl={notesUrl} activeNote={activeNote} />
+        ) : (
+          <Profile lang={lang} notesUrl={notesUrl} />
+        )}
       </main>
 
       <footer>

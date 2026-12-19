@@ -20,6 +20,7 @@ export const labels = {
     publications: '논문',
     awards: '수상',
     certifications: '자격증',
+    timeline: '타임라인',
     notes: '개발 기록',
     viewNotes: '개발 기록 전체 보기',
     allNotes: '개발 기록 목록',
@@ -28,6 +29,7 @@ export const labels = {
     top: '맨 위로',
     intro: ['AI 시대에 굳이 직접 그렸습니다.', '사진을 눌러 제 고집을 확인하세요.'],
     profileDescription: '개발자 김현진의 프로젝트와 개발 기록. UNIGATE에서 한국어 학습 서비스 TOPIQ를 주로 개발하며, MyAniTrack을 만들고 운영합니다.',
+    timelineDescription: '김현진의 프로젝트와 대회, 연구, 수상, 자격 취득 기록을 연도별로 정리했습니다.',
     notesDescription: '김현진이 TOPIQ, UNIGATE, MyAniTrack을 개발하며 겪은 문제와 해결 과정을 기록합니다.',
   },
   en: {
@@ -43,6 +45,7 @@ export const labels = {
     publications: 'Publications',
     awards: 'Awards',
     certifications: 'Certifications',
+    timeline: 'Timeline',
     notes: 'Writing',
     viewNotes: 'View all posts',
     allNotes: 'All posts',
@@ -51,15 +54,23 @@ export const labels = {
     top: 'Back to top',
     intro: ['AI exists. I drew this by hand anyway.', 'Tap my photo to see how stubborn I am.'],
     profileDescription: 'Hyunjin Kim’s projects and engineering notes. I work on TOPIQ, a Korean learning platform at UNIGATE, and build and run MyAniTrack.',
+    timelineDescription: 'Explore Hyunjin Kim’s projects, competitions, research, awards and certifications by year.',
     notesDescription: 'How Hyunjin Kim solved problems while building TOPIQ, UNIGATE and MyAniTrack.',
   },
 }
 
 export type Language = keyof typeof labels
 
+function period(start: string, end: string) {
+  const date = end === 'present'
+    ? { ko: start + ' — ' + labels.ko.now, en: start + ' — ' + labels.en.now }
+    : start + ' — ' + end
+  return { start, end, date }
+}
+
 export const education = [
   {
-    date: { ko: '2023.03 — 현재', en: '2023.03 — Present' },
+    ...period('2023.03', 'present'),
     title: {
       ko: '경희대학교 소프트웨어융합학과',
       en: 'Kyung Hee University, Department of Software Convergence',
@@ -71,7 +82,7 @@ export const education = [
 
 export const service = [
   {
-    date: '2024.07 — 2025.10',
+    ...period('2024.07', '2025.10'),
     title: { ko: '육군 5군단 C4I 운용병', en: 'C4I Operator, ROK Army V Corps' },
     detail: { ko: '서버 운용', en: 'Server operations' },
   },

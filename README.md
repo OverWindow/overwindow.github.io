@@ -18,14 +18,23 @@ npm run dev
 | 화면 | 한국어 | 영어 |
 | --- | --- | --- |
 | 프로필과 최근 글 3개 | `/` | `/en/` |
+| 타임라인 | `/timeline/` | `/en/timeline/` |
 | 개발 기록 목록 | `/notes/` | `/en/notes/` |
 | 개별 글 | `/notes/<slug>/` | `/en/notes/<slug>/` |
 
 상단 **KO**와 **EN** 링크로 같은 페이지의 언어를 바꿀 수 있습니다. 기존 `?lang=en` 링크도 JavaScript가 실행되면 영어로 표시됩니다.
 
+타임라인은 연도별로 묶은 목록을 최신순으로 보여줍니다. 기록 유형을 선택해 목록을 좁히고 정렬 버튼으로 최신순과 오래된순을 전환할 수 있습니다.
+
 ## 내용 수정
 
 프로필 문구, 연락처, 이력, 프로젝트와 개발 기록은 [src/content.ts](src/content.ts)에서 관리합니다. 홈 구성은 [src/App.tsx](src/App.tsx), 글 목록과 본문은 [src/Notes.tsx](src/Notes.tsx)에서 수정합니다.
+
+### 타임라인 수정
+
+[타임라인](src/Timeline.tsx)은 홈의 학력, 병역, 프로젝트, 논문, 수상, 자격증을 함께 보여줍니다. 타임라인에만 표시할 기록은 [src/timelineData.ts](src/timelineData.ts)의 `milestones`에 추가하세요. 날짜는 시작 월을 `YYYY.MM` 형식으로 쓰고, 분류는 `project`, `activity`, `award`, `certificate` 중 하나를 고릅니다. 노션 포트폴리오에서 선별한 기록은 코드에 저장되며 자동으로 동기화되지 않습니다.
+
+활동 기간을 표시하려면 `end`에 종료 월을 `YYYY.MM` 형식으로 입력합니다. 진행 중인 활동은 `'present'`를 사용하고, 일회성 기록이나 종료일을 모르는 기록은 `end`를 생략합니다.
 
 ### 개발 기록 추가
 
@@ -54,7 +63,7 @@ npm run build
 npm run preview
 ```
 
-빌드할 때 [vite.config.ts](vite.config.ts)가 React의 `renderToString`으로 홈, 개발 기록 목록, 개별 글의 본문을 언어별로 생성합니다. 각 주소에 대응하는 `dist/` 하위 폴더에 `index.html`을 저장합니다. 브라우저에서는 [src/main.tsx](src/main.tsx)가 `hydrateRoot`로 기존 HTML에 프로필 뒤집기와 리액션 등 상호작용을 연결합니다.
+빌드할 때 [vite.config.ts](vite.config.ts)가 React의 `renderToString`으로 홈, 타임라인, 개발 기록 목록, 개별 글의 본문을 언어별로 생성합니다. 각 주소에 대응하는 `dist/` 하위 폴더에 `index.html`을 저장합니다. 브라우저에서는 [src/main.tsx](src/main.tsx)가 `hydrateRoot`로 기존 HTML에 프로필 뒤집기와 리액션 등 상호작용을 연결합니다.
 
 정적 HTML을 확인하려면 `npm run preview`로 연 페이지에서 **페이지 소스 보기**를 선택하세요. `<main>` 안에 소개 문구나 글 본문이 보입니다. `npm run dev`에서는 브라우저가 React를 실행해 본문을 만듭니다.
 
