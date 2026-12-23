@@ -1,4 +1,4 @@
-import { awards, certifications, education, projects, publications, service, type Language } from './content.ts'
+import { awards, certifications, education, projects, publications, service, type BusinessCardInfo, type Language } from './content.ts'
 
 export type Category = 'project' | 'activity' | 'award' | 'certificate'
 
@@ -8,6 +8,8 @@ export type Entry = {
   category: Category
   title: Record<Language, string>
   detail: Record<Language, string>
+  role?: string
+  card?: BusinessCardInfo
   url?: string
   expired?: boolean
 }
@@ -74,22 +76,17 @@ const milestones: Entry[] = [
     title: { ko: '케네소 주립대학교 집중 영어 과정 수료', en: 'Kennesaw State University Intensive English Program' },
     detail: { ko: 'High Advanced', en: 'High Advanced certificate' },
   },
-  {
-    date: '2022.02',
-    category: 'certificate',
-    title: { ko: 'TOEIC', en: 'TOEIC' },
-    detail: { ko: '940점', en: '940' },
-    expired: true,
-  },
 ]
 
 const entries: Entry[] = [
-  ...projects.map(({ sites, start, description, role }) => ({
+  ...projects.map(({ sites, start, description, role, card }) => ({
     category: 'project' as const,
     date: start,
     end: 'present',
     title: { ko: sites[0].name, en: sites[0].name },
-    detail: { ko: role + ' · ' + description.ko, en: role + ' · ' + description.en },
+    role,
+    card,
+    detail: description,
     url: sites[0].url,
   })),
   ...awards.map(entry => ({ ...entry, category: 'award' as const })),

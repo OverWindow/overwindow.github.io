@@ -2,7 +2,7 @@
 
 프로젝트와 이력, 개발하면서 풀었던 문제를 한국어와 영어로 소개하는 개인 사이트입니다. React, TypeScript, Vite로 만들었습니다.
 
-홈에서 프로필 사진을 누르면 손그림으로 뒤집힙니다. 오른쪽 아래 얼굴 버튼을 누르면 안경, 큐브, 하트, 여러 표정 중 하나가 떠오릅니다.
+홈에서 프로필 사진을 누르면 손그림으로 뒤집힙니다. 오른쪽 아래 얼굴 버튼을 짧게 누르면 하트가 떠오릅니다. 길게 누르면 그림이 점점 커지면서 0.5초에 웃는 얼굴로, 1.5초에 왕관을 쓴 얼굴로 바뀝니다. 손을 떼면 그때의 그림과 크기로 떠오릅니다. 연달아 누르면 최근 리액션 3개까지만 표시됩니다.
 
 ## 로컬 실행
 
@@ -48,13 +48,14 @@ npm run dev
 | --- | --- |
 | 프로필 사진 | [384px](public/profile-384.webp), [768px](public/profile-768.webp) |
 | 프로필 손그림 | [profile-sketch.png](public/profile-sketch.png) |
-| 안경 그림 | [reaction-glasses.png](public/reaction-glasses.png) |
-| 큐브, 하트, 표정 그림 | [reactions.png](public/reactions.png) |
+| 하트, 웃는 얼굴, 왕관을 쓴 얼굴 | [reactions.png](public/reactions.png) |
 | 버튼 위치와 애니메이션 | [src/style.css](src/style.css) |
 
 [원본 사진](assets/profile.jpg)은 배포 파일에 포함되지 않습니다. 사진을 교체할 때는 [scripts/build-portrait.mjs](scripts/build-portrait.mjs)의 `crop` 값을 조정하고 FFmpeg가 설치된 환경에서 `npm run build:portrait`를 실행하세요. 일반 빌드에서는 저장된 WebP 두 장을 그대로 사용합니다.
 
-[src/Reactions.tsx](src/Reactions.tsx)의 `cutoffs`는 그림별 누적 확률을 정합니다. 안경은 별도 이미지를 쓰며 `isGlasses`가 참일 때만 기본 크기에 1.15를 곱합니다.
+`reactions.png`는 표에 적힌 순서대로 418×418px 그림을 가로로 배치합니다.
+
+[src/style.css](src/style.css)의 `reaction-art`에서 그림이 바뀌는 시점과 위치를, [src/Reactions.tsx](src/Reactions.tsx)의 `maxReactions`에서 한 번에 표시할 개수를 조정합니다.
 
 ## 빌드와 배포
 

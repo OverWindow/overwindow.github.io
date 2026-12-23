@@ -13,7 +13,7 @@ export const labels = {
     profile: '프로필로 돌아가기',
     showSketch: '프로필 그림 보기',
     showPhoto: '프로필 사진 보기',
-    react: '랜덤 리액션 띄우기',
+    react: '하트 띄우기. 길게 누르면 웃는 얼굴을 거쳐 왕관을 쓴 얼굴로 바뀝니다.',
     education: '학력',
     service: '병역',
     projects: '프로젝트',
@@ -38,7 +38,7 @@ export const labels = {
     profile: 'Back to profile',
     showSketch: 'Show profile sketch',
     showPhoto: 'Show profile photo',
-    react: 'Float a random reaction',
+    react: 'Float a heart. Hold for a smile, then a crown.',
     education: 'Education',
     service: 'Military Service',
     projects: 'Projects',
@@ -88,6 +88,14 @@ export const service = [
   },
 ]
 
+const unigateCard = {
+  email: 'overwindow@unigate.kr',
+  ko: { title: 'AI & 데이터 사이언스 총괄', name: '김현진', mobile: '010 9882 6438' },
+  en: { title: 'Head of AI & Data Science', name: 'Hyunjin Kim', mobile: '+82 10 9882 6438' },
+}
+
+export type BusinessCardInfo = typeof unigateCard
+
 export const projects = [
   {
     sites: [
@@ -96,6 +104,7 @@ export const projects = [
     ],
     start: '2026.08',
     role: 'AI & Data Head',
+    card: unigateCard,
     description: {
       ko: '한국 유학을 준비하는 인도네시아 학생을 위한 UNIGATE의 한국어 학습 서비스',
       en: 'UNIGATE’s Korean learning platform for Indonesian students preparing to study in Korea',
@@ -260,5 +269,11 @@ export const certifications = [
     date: '2023.12',
     title: { ko: '정보처리기능사', en: 'Craftsman Information Processing' },
     detail: { ko: '합격', en: 'Passed' },
+  },
+  {
+    date: '2022.02',
+    title: { ko: 'TOEIC', en: 'TOEIC' },
+    detail: { ko: '940점', en: '940' },
+    expired: true,
   },
 ]

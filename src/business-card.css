@@ -1,0 +1,154 @@
+@font-face {
+  font-family: 'Noto Serif';
+  src: url('/fonts/noto-serif-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+.card-trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: .35em;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+.card-trigger::after {
+  content: '';
+  position: absolute;
+  inset: -5px -3px;
+}
+.card-trigger svg { width: 1.12em; color: var(--red); }
+.card-trigger:hover, .card-trigger:focus-visible { color: #cc3112; }
+
+html:has(.card-viewer[open]) { overflow: hidden; }
+.card-viewer {
+  width: calc(.9 * min(720px, 91vw, (100dvh - 144px) * 1.8));
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  margin: auto;
+  border: 0;
+  overflow: visible;
+  background: transparent;
+  color: white;
+}
+@media (min-width: 761px) and (pointer: fine) {
+  .card-viewer { max-width: 585px; }
+}
+.card-viewer::backdrop {
+  background: rgb(13 15 20 / 72%);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.card-viewer button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  border-radius: 24px;
+  touch-action: manipulation;
+}
+.card-viewer button:focus-visible { outline-color: white; }
+.card-close {
+  width: 44px;
+  margin: 0 -10px clamp(8px, 2.5dvh, 24px) auto;
+}
+.card-tools {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  margin-top: clamp(12px, 4dvh, 36px);
+  font-size: 14px;
+  font-weight: 500;
+}
+.card-tools button {
+  gap: 7px;
+  padding-inline: 17px;
+  border: 1px solid #ffffff60;
+  font-weight: 600;
+}
+.card-viewer button:hover { background: #ffffff1c; }
+.card-viewer:has(.dragging) :is(.card-tools, .card-close) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.card-stage {
+  aspect-ratio: 9 / 5;
+  perspective: min(1800px, 230vw);
+  touch-action: none;
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.card-stage:active { cursor: grabbing; }
+.card-paper {
+  position: relative;
+  height: 100%;
+  transform-style: preserve-3d;
+  will-change: transform;
+  pointer-events: none;
+  box-shadow: 0 2px 5px #0003, 0 24px 52px -8px #0006;
+}
+/* The two cut edges stay visible when the paper turns side-on. */
+.card-paper::before, .card-paper::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  width: 2px;
+  background: #dddcd8;
+  transform: rotateY(90deg);
+}
+.card-paper::before { left: -1px; }
+.card-paper::after { right: -1px; }
+.card-face {
+  position: absolute;
+  inset: 0;
+  transform: translateZ(1px);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  background: linear-gradient(115deg, #fff 8%, #fdfcf9 76%, #faf9f5);
+  box-shadow: 0 1px 0 #d9d8d5, 0 2px 0 #bcbbb8;
+}
+.card-face + .card-face { transform: rotateY(180deg) translateZ(1px); }
+.card-face svg {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  font-family: 'Noto Serif', Georgia, serif;
+  letter-spacing: normal;
+  text-rendering: geometricPrecision;
+  fill: #0c0b11;
+}
+.card-face:lang(ko) .card-name { font-family: Pretendard, 'Malgun Gothic', sans-serif; }
+.card-face::before, .card-face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.card-face::before {
+  /* Pre-rendered from assets/card-paper.svg so phones only animate its opacity. */
+  background: url('/card-paper.webp') 0 0 / 30% auto repeat;
+  will-change: opacity;
+  opacity: var(--grain);
+}
+.card-face + .card-face::before { background-position: 56px 117px; }
+.card-face::after {
+  background: radial-gradient(ellipse at var(--light) 25%, #fff8, transparent 75%), #101427;
+  opacity: var(--shade);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card-close, .card-tools { transition: opacity 160ms ease-out 100ms; }
+  .card-stage { animation: present-card 740ms cubic-bezier(.3, .12, .23, 1); }
+  @keyframes present-card {
+    from { transform: perspective(1200px) translateY(20px) rotateX(8deg) rotateY(-22deg) scale(.9); }
+  }
+  .card-paper { transition: transform var(--duration) cubic-bezier(.36, .07, .26, 1); }
+  .card-paper.dragging { transition-timing-function: cubic-bezier(.23, .7, .35, 1); }
+  .card-face::before, .card-face::after { transition: opacity var(--duration) ease-out; }
+}

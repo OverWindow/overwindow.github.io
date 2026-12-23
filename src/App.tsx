@@ -3,6 +3,7 @@ import { awards, certifications, contact, education, labels, notes, projects, pu
 import { Arrow, Link } from './Links.tsx'
 import Notes, { NoteDate } from './Notes.tsx'
 import { localizedPath, pageInfo } from './pages.ts'
+import ProjectRole from './ProjectRole.tsx'
 import Reactions from './Reactions.tsx'
 import Timeline from './Timeline.tsx'
 
@@ -20,12 +21,13 @@ type HistoryEntry = {
   detail: Record<Language, string>
   description?: Record<Language, string>
   date: string | Record<Language, string>
+  expired?: boolean
   url?: string
 }
 
 function History({ entries, lang }: { entries: HistoryEntry[]; lang: Language }) {
-  return entries.map(({ title, detail, description, date, url }) => (
-    <div className="row history" key={title.en}>
+  return entries.map(({ title, detail, description, date, expired, url }) => (
+    <div className={expired ? 'row history expired' : 'row history'} key={title.en}>
       <h3>{url ? <Link href={url}>{title[lang]}</Link> : title[lang]}</h3>
       <span className="role">{detail[lang]}</span>
       <span className="date">{typeof date === 'string' ? date : date[lang]}</span>
@@ -35,7 +37,8 @@ function History({ entries, lang }: { entries: HistoryEntry[]; lang: Language })
 }
 
 function Portrait({ lang }: { lang: Language }) {
-  const [showSketch, setShowSketch] = useState(false)
+  const [flipCount, setFlipCount] = useState(0)
+  const showSketch = flipCount % 2 === 1
   const t = labels[lang]
 
   return (
@@ -45,9 +48,9 @@ function Portrait({ lang }: { lang: Language }) {
       aria-label={t.showSketch}
       aria-pressed={showSketch}
       title={showSketch ? t.showPhoto : t.showSketch}
-      onClick={() => setShowSketch(value => !value)}
+      onClick={() => setFlipCount(count => count + 1)}
     >
-      <span className="portrait-disc">
+      <span className="portrait-disc" style={{ transform: `rotateY(${flipCount * 180}deg)` }}>
         <img
           className="portrait-photo"
           src="/profile-384.webp"
@@ -86,7 +89,7 @@ function Profile({ lang, notesUrl }: { lang: Language; notesUrl: string }) {
   return (
     <>
       <div className="intro">
-        <div className="bio">
+        <div>
           <h1>
             {lang === 'ko' ? <>김현진 <span lang="en">Hyunjin Kim</span></> : <>Hyunjin Kim <span lang="ko">김현진</span></>}
           </h1>
@@ -104,7 +107,7 @@ function Profile({ lang, notesUrl }: { lang: Language; notesUrl: string }) {
         <History entries={education} lang={lang} />
       </Section>
       <Section title={t.projects} id="projects">
-        {projects.map(({ sites: [primary, ...links], role, start, description }) => (
+        {projects.map(({ sites: [primary, ...links], role, card, start, description }) => (
           <article className="row project" key={primary.url}>
             <div className="project-heading">
               <h3><Link href={primary.url}>{primary.name}</Link></h3>
@@ -114,7 +117,7 @@ function Profile({ lang, notesUrl }: { lang: Language; notesUrl: string }) {
                 ))}
               </div>
             </div>
-            <span className="role" lang="en">{role}</span>
+            <span className="role"><ProjectRole role={role} card={card} lang={lang} /></span>
             <span className="date">{start} — {t.now}</span>
             <p>{description[lang]}</p>
           </article>

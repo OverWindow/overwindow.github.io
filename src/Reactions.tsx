@@ -1,49 +1,80 @@
 import { useRef, useState } from 'react'
 
-// Sprite order: 15% per prop, 10% per expression, 5% for the crown (including 1% giant).
-const cutoffs = [15, 30, 45, 55, 65, 75, 85, 95, 100]
+const maxReactions = 3
 
-function makeReaction(id: number) {
-  const roll = Math.random() * 100
-  const cell = cutoffs.findIndex(limit => roll < limit)
-  const giant = roll >= 99
-  const isGlasses = cell === 0
-  const artwork = isGlasses
-    ? { background: "url('/reaction-glasses.png') center / contain no-repeat" }
-    : { backgroundPosition: `${(cell % 3) * 50}% ${Math.floor(cell / 3) * 50}%` }
+type Press = number | ' ' | 'Enter'
 
+function makeReaction(id: number, heldBy?: Press) {
   const style = {
-    ...artwork,
-    animationDuration: `${giant ? 2400 : 1500 + Math.random() * 500}ms`,
-    '--size': `${(54 + Math.random() * 18) * (isGlasses ? 1.15 : 1)}px`,
+    width: 54 + Math.random() * 18,
+    '--duration': `${1500 + Math.random() * 500}ms`,
     '--rise': `min(${220 + Math.random() * 130}px, 55svh)`,
     '--sway': `${18 + Math.random() * 70}px`,
-    '--tilt': `${(Math.random() - .5) * (giant ? 16 : 44)}deg`,
+    '--tilt': `${(Math.random() - .5) * 44}deg`,
   }
-  return { id, giant, style }
+  return { id, style, heldBy }
 }
 
 export default function Reactions({ label }: { label: string }) {
   const nextId = useRef(0)
   const [active, setActive] = useState<ReturnType<typeof makeReaction>[]>([])
 
-  function launch() {
-    const reaction = makeReaction(nextId.current++)
-    setActive(items => [...items, reaction])
+  function start(heldBy?: Press) {
+    const reaction = makeReaction(nextId.current++, heldBy)
+    setActive(items => [...items, reaction].slice(-maxReactions))
+  }
+
+  function release(press: Press) {
+    setActive(items => items.map(item => item.heldBy === press ? { ...item, heldBy: undefined } : item))
+  }
+
+  function cancel(press: Press) {
+    setActive(items => items.filter(item => item.heldBy !== press))
   }
 
   return (
     <div className="reactions">
-      {active.map(({ id, giant, style }) => (
+      {active.map(({ id, style, heldBy }) => (
         <span
           key={id}
           aria-hidden="true"
-          className={giant ? 'reaction giant' : 'reaction'}
+          className="reaction"
+          data-held={heldBy !== undefined}
           style={style}
-          onAnimationEnd={() => setActive(items => items.filter(item => item.id !== id))}
+          onAnimationEnd={event => {
+            if (event.animationName === 'float-up' || event.animationName === 'reaction-fade') {
+              setActive(items => items.filter(item => item.id !== id))
+            }
+          }}
         />
       ))}
-      <button className="reaction-button" type="button" aria-label={label} onClick={launch} />
+      <button
+        className="reaction-button"
+        type="button"
+        aria-label={label}
+        onPointerDown={event => {
+          if (!event.isPrimary || event.button !== 0) return
+          event.currentTarget.setPointerCapture(event.pointerId)
+          start(event.pointerId)
+        }}
+        onPointerUp={event => release(event.pointerId)}
+        onPointerCancel={event => cancel(event.pointerId)}
+        onLostPointerCapture={event => cancel(event.pointerId)}
+        onContextMenu={event => event.preventDefault()}
+        onKeyDown={event => {
+          if (event.key !== ' ' && event.key !== 'Enter') return
+          event.preventDefault()
+          if (!event.repeat) start(event.key)
+        }}
+        onKeyUp={event => {
+          if (event.key === ' ' || event.key === 'Enter') release(event.key)
+        }}
+        onBlur={() => setActive(items => items.filter(item => item.heldBy === undefined))}
+        onClick={event => {
+          // Assistive clicks can arrive without a pointer or key press.
+          if (event.detail === 0) start()
+        }}
+      />
     </div>
   )
 }

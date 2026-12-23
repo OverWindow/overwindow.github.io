@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { labels, type Language } from './content.ts'
 import { Link } from './Links.tsx'
 import { localizedPath } from './pages.ts'
+import ProjectRole from './ProjectRole.tsx'
 import { timelineByYear, type Category, type Entry } from './timelineData.ts'
 
 const filters = ['all', 'project', 'activity', 'award', 'certificate'] as const
@@ -32,7 +33,7 @@ function CategoryIcon({ category }: { category: Category }) {
 }
 
 function EventRow({ event, lang }: { event: Entry; lang: Language }) {
-  const { date, end, title, detail, url, category, expired } = event
+  const { date, end, title, detail, role, card, url, category, expired } = event
   const month = Number(date.slice(5))
   return (
     <li className={expired ? 'expired' : undefined}>
@@ -40,6 +41,7 @@ function EventRow({ event, lang }: { event: Entry; lang: Language }) {
       <div className="timeline-text">
         <h3>{url ? <Link href={url}>{title[lang]}</Link> : title[lang]}</h3>
         <p>
+          {role && <><ProjectRole role={role} card={card} lang={lang} /> · </>}
           {detail[lang]}
           {end && <> · {date} — {end === 'present' ? labels[lang].now : end}</>}
           {expired && ' · ' + copy[lang].expired}
